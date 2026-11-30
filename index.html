@@ -29,6 +29,7 @@
       <a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Стена памяти</a><a href="#archive">Архив</a><a href="community.html">Межнациональная память</a>
     </nav>
     <div class="navtools">
+      <a class="btn primary nav-cta" href="community.html">Предложить историю</a>
       <button class="iconbtn" id="themeBtn" aria-label="Переключить тему" title="Светлая / тёмная тема">◐</button>
       <button class="iconbtn" id="fontBtn" aria-label="Увеличить текст" title="Размер текста">A+</button>
       <button class="iconbtn" id="printBtn" aria-label="Печать" title="Печать страницы">⎙</button>
@@ -67,7 +68,7 @@
       <div class="section-heading"><div><span class="eyebrow">01 / Концепция</span><h2>Цифровая галерея памяти</h2></div><p class="section-lead">Проект собирает краткие биографические справки, публикации, портреты и хронологию. Материалы предназначены для знакомства с биографиями и не заменяют официальные источники.</p></div>
       <div class="about-grid">
         <article class="about-card"><span class="card-index">О ПРОЕКТЕ</span><h3>Память начинается с точности</h3><p>Для каждой биографии предусмотрена ссылка на публикацию, где можно проверить даты и подробности. Фотографии сопровождаются указанием места публикации или фактом предоставления для проекта.</p><p>Текст выдержан в справочном и уважительном тоне. Спорные и недавно опубликованные сведения рекомендуется дополнительно сверять с официальными сообщениями.</p></article>
-        <div class="metric-grid"><div class="metric"><strong id="statHeroCount">19</strong><span>биографий</span></div><div class="metric"><strong>5</strong><span>цветовых палитр</span></div><div class="metric"><strong>100%</strong><span>адаптация экранов</span></div><div class="metric"><strong>0</strong><span>обязательных библиотек</span></div></div>
+        <div class="metric-grid"><div class="metric metric-blue"><strong id="statHeroCount">19</strong><span>биографий в галерее</span></div><div class="metric metric-fallen"><strong id="statFallenCount">8</strong><span>удостоены звания посмертно</span></div><div class="metric"><strong id="statYearsCount">5</strong><span>года награждений в хронологии</span></div><div class="metric metric-blue"><strong>6</strong><span>форматов заданий в викторине</span></div></div>
       </div>
     </div>
   </section>
@@ -127,6 +128,7 @@
 </main>
 <footer class="footer"><div class="footer-stripe"><span></span><span></span><span></span></div><div class="wrap footer-inner"><div class="footer-brand"><img src="./img/coat-of-arms-dagestan.webp" alt="" width="52" height="52"><div><b>Герои Дагестана</b><small>Память и мужество</small></div></div><p>Учебный цифровой проект. Сведения приводятся со ссылками на публикации и нуждаются в проверке при обновлении.</p><a href="#top" class="back-top">Наверх ↑</a></div><div class="wrap footer-copy">© 2026 • Герб предоставлен пользователем для этого проекта</div></footer>
 
+<nav class="dock" aria-label="Разделы сайта"><a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Память</a><a href="#archive">Архив</a><a href="community.html">Межнациональная память</a></nav>
 <div class="modal" id="heroModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">Биография</h3><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографии"><button class="viewer-close" id="viewerClose" aria-label="Закрыть">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

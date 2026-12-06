@@ -38,16 +38,21 @@
       O.push([R * Math.cos(a), R * Math.sin(a), zO]);
       N.push([r * Math.cos(b), r * Math.sin(b), zN]);
     }
-    const C = [0, 0, zC];
+    const C = [0, 0, zC], bev = 0.075;
+    const Oi = O.map(p => [p[0] * (1 - bev), p[1] * (1 - bev), p[2] + 0.014]);
+    const Ni = N.map(p => [p[0] * (1 - bev * 1.6), p[1] * (1 - bev * 1.6), p[2] + 0.014]);
     for (let k = 0; k < 5; k++) {
-      tri(C, N[(k + 4) % 5], O[k], 0);
-      tri(C, O[k], N[k], 0);
+      tri(C, Ni[(k + 4) % 5], Oi[k], 0);
+      tri(C, Oi[k], Ni[k], 0);
     }
     const loop = [];
     for (let k = 0; k < 5; k++) { loop.push(O[k], N[k]); }
     const Cb = [0, 0, zB];
+    const loopI = [];
+    for (let k = 0; k < 5; k++) { loopI.push(Oi[k], Ni[k]); }
     for (let i = 0; i < 10; i++) {
-      const a = loop[i], b = loop[(i + 1) % 10];
+      const a = loop[i], b = loop[(i + 1) % 10], ai = loopI[i], bi = loopI[(i + 1) % 10];
+      quad(a, b, bi, ai, 0);   // полированная фаска по контуру
       const ab = [a[0], a[1], zB], bb = [b[0], b[1], zB];
       quad(a, b, bb, ab, 2);   // боковая грань
       tri(Cb, ab, bb, 2);      // оборотная сторона
@@ -121,20 +126,26 @@
   const VS = `#version 300 es
 in vec3 aPos; in vec3 aNor; in vec2 aUv; in float aMat;
 uniform mat4 uModel; uniform mat4 uVP;
-out vec3 vPos; out vec3 vNor; out vec2 vUv; out float vMat;
+out vec3 vPos; out vec3 vNor; out vec2 vUv; out float vMat; out vec3 vLocal;
 void main(){
   vec4 w = uModel * vec4(aPos, 1.0);
-  vPos = w.xyz; vNor = mat3(uModel) * aNor; vUv = aUv; vMat = aMat;
+  vPos = w.xyz; vNor = mat3(uModel) * aNor; vUv = aUv; vMat = aMat; vLocal = aPos;
   gl_Position = uVP * w;
 }`;
 
   const FS = `#version 300 es
 precision highp float;
-in vec3 vPos; in vec3 vNor; in vec2 vUv; in float vMat;
+in vec3 vPos; in vec3 vNor; in vec2 vUv; in float vMat; in vec3 vLocal;
 uniform vec3 uCam; uniform vec3 uLight; uniform float uLightI; uniform float uSweep;
 out vec4 outColor;
 
 const vec3 GOLD = vec3(1.0, 0.70, 0.25);
+
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 // Луч против прямоугольной световой панели; размытие растёт с шероховатостью и длиной луча.
 vec3 panel(vec3 ro, vec3 rd, vec3 c, vec2 h, float rough, vec3 col){
@@ -169,6 +180,8 @@ vec3 env(vec3 ro, vec3 rd, float rough){
   e += panel(ro, rd, vec3(4.6, 0.4, 4.0), vec2(0.45, 3.2), rough, vec3(0.78, 0.90, 1.0) * 2.2);
   e += panel(ro, rd, vec3(0.3, 6.2, 2.2), vec2(3.2, 1.1), rough, vec3(2.0));
   e += panel(ro, rd, vec3(0.0, -4.2, 3.2), vec2(2.6, 1.0), rough, vec3(1.0, 0.62, 0.30) * 1.3);
+  e += panel(ro, rd, vec3(-6.0, 1.2, -1.5), vec2(0.5, 3.0), rough, vec3(1.0, 0.82, 0.55) * 2.6);
+  e += panel(ro, rd, vec3(0.0, -1.2, 7.0), vec2(4.0, 0.22), rough, vec3(1.0, 0.95, 0.85) * 2.2);
   e += panel(ro, rd, vec3(uSweep * 7.0, 0.6, 5.2), vec2(0.3, 4.5), rough,
              vec3(7.0) * (1.0 - smoothstep(0.55, 1.0, abs(uSweep))));
   // только для чётких отражений; широкий вклад света считается отдельно (lam)
@@ -211,9 +224,17 @@ void main(){
         + env(vPos, reflect(-V, N), 0.62) * 0.09;
   } else {
     float rough = (m == 2) ? 0.34 : 0.17;
+    // микрорельеф: шлифовка вдоль луча и редкие царапины
+    float brush = vnoise(vec2(vLocal.x * 4.0, vLocal.y * 120.0)) - 0.5;
+    float grain = vnoise(vLocal.xy * 60.0 + vLocal.z * 40.0) - 0.5;
+    float scr = smoothstep(0.93, 1.0, vnoise(vec2(vLocal.x * 9.0 + vLocal.y * 4.0, vLocal.y * 2.0 - vLocal.x * 7.0) * 14.0));
+    N = normalize(N + vec3(grain * 0.035, brush * 0.05, 0.0) * (m == 2 ? 1.6 : 1.0));
+    rough = clamp(rough + grain * 0.07 + scr * 0.18, 0.06, 0.6);
     vec3 R = reflect(-V, N);
     vec3 F = GOLD + (vec3(1.0) - GOLD) * pow(1.0 - ndv, 5.0);
-    col = env(vPos, R, rough) * F;
+    col = env(vPos, R, rough) * F * (1.0 - 0.28 * scr);
+    float cav = clamp(1.0 - dot(normalize(vNor), vec3(0.0, 0.0, 1.0)), 0.0, 1.0);
+    col *= 1.0 - 0.18 * cav * cav;
     col += GOLD * (0.02 + 0.04 * (N.y * 0.5 + 0.5));
     col += GOLD * env(vPos, N, 0.75) * 0.14;
     col += GOLD * GOLD * lam * 0.55;
@@ -266,7 +287,7 @@ void main(){
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, (navigator.deviceMemory && navigator.deviceMemory <= 2) ? 1 : 2);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; }
@@ -332,6 +353,8 @@ void main(){
   function sync() { (visible && !document.hidden) ? start() : stop(); }
 
   /* ---------- запуск ---------- */
+  // Экономия трафика и слабые устройства: остаётся обычная картинка медали
+  if (navigator.connection && navigator.connection.saveData) return;
   if (!init()) return;
 
   new ResizeObserver(resize).observe(canvas);

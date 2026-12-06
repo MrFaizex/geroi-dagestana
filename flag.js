@@ -10,8 +10,8 @@
 
   const reduceMq = matchMedia('(prefers-reduced-motion: reduce)');
   const L = window.DAGLIGHT || { x: 0, y: 0, on: false, fine: false };
-  const TILT = -8 * Math.PI / 180;           // наклон полотна, как в CSS
-  const COLORS = ['#eef1f6', '#0039a6', '#d52b1e'];
+  const TILT = -6 * Math.PI / 180;           // наклон полотна, как в CSS
+  const COLORS = ['#e9eef9', '#0a3cb4', '#cc2a36'];   // чуть приглушены, чтобы ткань сидела в ночной сцене
 
   let W = 0, H = 0, dpr = 1, visible = true, running = false, raf = 0, last = 0;
 
@@ -30,7 +30,7 @@
     const mx = W * 0.06, my = H * 0.14;
     const fw = W - mx * 2, fh = Math.min(H - my * 2, fw * 2 / 3);
     const top = (H - fh) / 2;
-    const amp = fh * 0.05;
+    const amp = fh * 0.062;
     const step = Math.max(2, Math.round(3 * dpr));
     const n = Math.ceil(fw / step);
     const sh = fh / 3;
@@ -50,10 +50,18 @@
         ctx.fillRect(x, y + s * sh, step + 1, sh + 1);
       }
       // складки: наклон к «свету» осветляет, от света — затемняет
-      ctx.fillStyle = slope > 0 ? 'rgba(4,10,24,' + (slope * 0.34).toFixed(3) + ')'
-                                : 'rgba(255,255,255,' + (-slope * 0.22).toFixed(3) + ')';
+      ctx.fillStyle = slope > 0 ? 'rgba(2,8,28,' + (slope * 0.42).toFixed(3) + ')'
+                                : 'rgba(255,255,255,' + (-slope * 0.24).toFixed(3) + ')';
       ctx.fillRect(x, y, step + 1, fh);
+      const silk = Math.pow(Math.max(0, Math.sin(ph + 1.1)), 8) * 0.34 * env;     // шёлковый блик на гребне складки
+      if (silk > 0.01) { ctx.fillStyle = 'rgba(255,248,230,' + silk.toFixed(3) + ')'; ctx.fillRect(x, y, step + 1, fh); }
     }
+
+    // Вечерний тон: верх ткани светлее, низ уходит в тень сцены
+    const night = ctx.createLinearGradient(0, top, 0, top + fh + amp);
+    night.addColorStop(0, 'rgba(60,110,255,0.10)'); night.addColorStop(1, 'rgba(2,6,24,0.42)');
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = night; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
 
     // Свет курсора: тёплый блик только по ткани
     if (L.fine && L.on) {

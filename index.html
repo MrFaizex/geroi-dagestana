@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101b2d">
+<meta name="theme-color" content="#030923">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta name="description" content="Цифровой историко-биографический проект о Героях России — уроженцах Республики Дагестан. Биографии, карта, хронология, архив источников и интерактивная викторина.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Герои Дагестана — память и мужество">
@@ -13,11 +14,11 @@
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="preload" as="image" href="./img/coat-of-arms-dagestan.webp" fetchpriority="high">
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <title>Герои Дагестана — память и мужество</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Герои Дагестана — память и мужество","description":"Учебный цифровой историко-биографический проект о героях — уроженцах Дагестана."}</script>
 </head>
 <body>
+<div class="theme-fx" aria-hidden="true"><i class="fx-a"></i><i class="fx-b"></i><i class="fx-c"></i></div>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
 <header class="topbar">
   <div class="wrap nav">
@@ -26,7 +27,7 @@
       <span class="brand-copy"><b>Память</b><small>Дагестана</small></span>
     </a>
     <nav class="navlinks" id="navlinks" aria-label="Основная навигация">
-      <a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Стена памяти</a><a href="#archive">Архив</a><a href="community.html">Межнациональная память</a>
+      <a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Стена памяти</a><a href="#archive">Архив</a><a href="community.html">Герои Межнациональной России</a>
     </nav>
     <div class="navtools">
       <a class="btn primary nav-cta" href="community.html">Предложить историю</a>
@@ -39,6 +40,7 @@
 </header>
 <main id="main">
   <section class="hero" id="top">
+    <div class="hero-soldier" aria-hidden="true"><img src="./img/soldier.svg" alt="" width="640" height="860" decoding="async"></div>
     <div class="hero-shade"></div>
     <div class="wrap hero-inner">
       <div class="hero-kicker"><span class="kicker-line"></span> Цифровой историко-биографический проект</div>
@@ -75,15 +77,21 @@
 
   <section id="map" class="section section-alt">
     <div class="wrap">
-      <div class="section-heading"><div><span class="eyebrow">02 / География</span><h2>Россия и места, связанные с биографиями</h2></div><p class="section-lead">На карте показаны административные границы субъектов России по открытому геонабору. Нажми на субъект, чтобы приблизить его. При выборе Дагестана появятся точки тех населённых пунктов, для которых в биографиях есть конкретное название и достаточно надёжное положение.</p></div>
-      <div class="map-source-note"><b>О данных карты.</b> Границы субъектов загружаются из отдельного набора geoBoundaries ADM1 для RUS (Россия), снимок данных 2017 года. Это не украинский картографический API и не слой UKR. Геоданные — справочный исторический слой, не юридический документ и не подтверждение актуального статуса спорных территорий. Точки населённых пунктов показывают приблизительное положение, не адрес и не место проживания человека. <a href="https://www.geoboundaries.org/api/current/gbOpen/RUS/ADM1/" target="_blank" rel="noopener">Паспорт набора данных ↗</a> · <a href="https://www.geoboundaries.org/api.html" target="_blank" rel="noopener">Лицензия и описание ↗</a></div>
-      <div class="russia-map-shell">
-        <div class="russia-map-toolbar"><div><span class="map-current-label">ВЫБРАННЫЙ РЕГИОН</span><strong id="mapSelectedRegion">Вся Россия</strong></div><div class="russia-map-buttons"><button class="smallbtn" id="mapShowRussia" type="button">Вся Россия</button><button class="smallbtn" id="mapShowDagestan" type="button">Дагестан</button></div></div>
-        <div id="russiaLeafletMap" class="russia-leaflet-map" role="application" aria-label="Интерактивная карта субъектов Российской Федерации"></div>
+      <div class="section-heading"><div><span class="eyebrow">02 / География</span><h2>Карта героев России</h2></div><p class="section-lead">Нажми на субъект России: карта приблизит его, затемнит остальные регионы и покажет города и героев. Новые истории из раздела «Герои Межнациональной России» появляются на карте сразу после проверки.</p></div>
+      <div class="russia-map-shell" id="mapShell">
+        <div class="russia-map-toolbar"><div><span class="map-current-label">ВЫБРАННЫЙ РЕГИОН</span><strong id="mapSelectedRegion">Вся Россия</strong></div>
+          <div class="russia-map-buttons"><label class="map-select-wrap"><span class="sr-only">Выбрать регион</span><select id="mapRegionSelect" class="map-select"><option value="">Вся Россия</option></select></label><button class="smallbtn" id="mapShowRussia" type="button">Вся Россия</button><button class="smallbtn" id="mapShowDagestan" type="button">Дагестан</button></div></div>
+        <div class="map-stage" id="mapStage">
+          <svg id="russiaSvg" class="russia-svg" role="application" aria-label="Интерактивная карта субъектов Российской Федерации" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="map-dim" aria-hidden="true"></div>
+          <div class="map-tooltip" id="mapTip" hidden></div>
+          <aside class="map-drawer" id="mapDrawer" hidden aria-live="polite"></aside>
+          <div class="map-live off" id="mapLive" title="Истории сообщества приходят в реальном времени"><i></i><span>в реальном времени · историй на карте: <b id="mapCommunityCount">0</b></span></div>
+        </div>
         <div id="mapStatus" class="map-status" role="status" aria-live="polite">Загружаются географические данные…</div>
-        <div class="map-footer"><span><i class="map-legend-region"></i> Субъекты РФ</span><span><i class="map-legend-dagestan"></i> Республика Дагестан</span><span><i class="map-legend-pin"></i> Населённый пункт из биографии</span><span class="map-attribution">Границы: geoBoundaries / OpenStreetMap (2017), карта: © OpenStreetMap contributors · CARTO</span></div>
+        <div class="map-footer"><span><i class="map-legend-region"></i> Субъекты РФ</span><span><i class="map-legend-dagestan"></i> Есть герои в коллекции</span><span><i class="map-legend-pin"></i> Герой проекта</span><span><i class="map-legend-community"></i> История сообщества</span></div>
       </div>
-      <div class="map-locations-panel" id="mapLocationsPanel" hidden><div class="map-locations-head"><div><span class="eyebrow">РЕСПУБЛИКА ДАГЕСТАН</span><h3>Населённые пункты в биографиях</h3><p>Выбери точку, чтобы открыть биографию. Если в источнике указан только район или семейная связь, отдельная точка не ставится.</p></div><span class="map-count" id="mapLocationCount">0 точек</span></div><div class="map-location-cards" id="mapLocationCards"></div></div>
+      <p class="map-source-note"><b>О данных карты.</b> Показано деление Российской Федерации на 89 субъектов в соответствии с её законодательством на 2026 год. Контуры собираются из открытых данных OpenStreetMap; это справочная схема, а не юридический документ. Точки показывают приблизительное положение населённого пункта, а не адрес человека.</p>
     </div>
   </section>
   <section id="gallery" class="section">
@@ -93,7 +101,7 @@
         <label class="search-wrap"><span>⌕</span><input class="search" id="search" type="search" placeholder="Имя, город или район…" aria-label="Поиск по героям"></label>
         <select class="filter" id="yearFilter" aria-label="Фильтр по году"><option value="all">Все годы</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2026">2026</option></select>
         <select class="filter" id="districtFilter" aria-label="Фильтр по району"><option value="all">Все территории</option></select>
-        <select class="filter" id="sortFilter" aria-label="Сортировка"><option value="name">По имени</option><option value="year">По году</option></select>
+        <select class="filter" id="sortFilter" aria-label="Сортировка"><option value="chrono">По дате награждения</option><option value="name">По имени</option></select>
         <button class="smallbtn" id="favoritesOnly" type="button">☆ Избранное</button>
       </div>
       <div class="gallery-meta"><span id="resultCount" aria-live="polite">Показано 10 из 10</span><span>Нажми на фотографию для увеличения</span></div>
@@ -128,10 +136,11 @@
 </main>
 <footer class="footer"><div class="footer-stripe"><span></span><span></span><span></span></div><div class="wrap footer-inner"><div class="footer-brand"><img src="./img/coat-of-arms-dagestan.webp" alt="" width="52" height="52"><div><b>Герои Дагестана</b><small>Память и мужество</small></div></div><p>Учебный цифровой проект. Сведения приводятся со ссылками на публикации и нуждаются в проверке при обновлении.</p><a href="#top" class="back-top">Наверх ↑</a></div><div class="wrap footer-copy">© 2026 • Герб предоставлен пользователем для этого проекта</div></footer>
 
-<nav class="dock" aria-label="Разделы сайта"><a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Память</a><a href="#archive">Архив</a><a href="community.html">Межнациональная память</a></nav>
+<nav class="dock" aria-label="Разделы сайта"><a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Память</a><a href="#archive">Архив</a><a href="community.html">Герои Межнациональной России</a></nav>
 <div class="modal" id="heroModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">Биография</h3><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографии"><button class="viewer-close" id="viewerClose" aria-label="Закрыть">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-config.js" defer></script><script src="./heroes.js" defer></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script><script src="./script.js" defer></script>
-<script src="./light.js" defer></script><script src="./flag.js" defer></script><script src="./medal3d.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-config.js" defer></script><script src="./heroes.js" defer></script><script src="./regions.js" defer></script><script src="./map.js" defer></script>
+<script src="./script.js" defer></script>
+<script src="./auth.js" defer></script><script src="./light.js" defer></script><script src="./flag.js" defer></script><script src="./medal3d.js" defer></script>
 </body></html>

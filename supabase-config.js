@@ -1,7 +1,7 @@
 /* Заполни после создания проекта Supabase. Только publishable/anon key — НИКОГДА service_role. */
 window.DAG_SUPABASE_CONFIG = {
-  url: 'https://YOUR-PROJECT.supabase.co',
-  anonKey: 'YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY'
+  url: 'https://yjutiwclqnqsxbexaoad.supabase.co',
+  anonKey: 'sb_publishable_2BtU-9ZEk4-DGFDHd8_Y2w_ANaYB6wW'
 };
 window.dagSupabaseReady = () => {
   const c = window.DAG_SUPABASE_CONFIG || {};

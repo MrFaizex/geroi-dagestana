@@ -7,6 +7,7 @@
   const db = ready ? window.dagCreateSupabase() : null;
   let stories = [], nation = 'all', seen = null;
 
+  { const m = navigator.deviceMemory || 8, c = navigator.hardwareConcurrency || 8; if (m <= 4 || c <= 4 || (navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('lite'); }
   /* ---------- оболочка страницы ---------- */
   document.documentElement.dataset.theme = localStorage.getItem('dag_theme') || 'dark';
   document.documentElement.dataset.palette = (() => { try { return JSON.parse(localStorage.getItem('dag_palette')) || 'classic'; } catch { return 'classic'; } })();
@@ -30,13 +31,15 @@
   const watch = root => (root || document).querySelectorAll('.step-card,.faq-item,.story-card,.cstat').forEach(el => { if (!el.dataset.w) { el.dataset.w = 1; el.classList.add('rv'); reveal.observe(el); } });
 
   /* ---------- карта ---------- */
-  if (window.DagMap && window.DAG_REGIONS && $('#russiaSvg')) {
+  const mountMap = () => {
+    if (!(window.DagMap && window.DAG_REGIONS && $('#russiaSvg'))) return;
     DagMap.mount({
       svg: $('#russiaSvg'), stage: $('#mapStage'), drawer: $('#mapDrawer'), tip: $('#mapTip'), status: $('#mapStatus'),
       label: $('#mapSelectedRegion'), select: $('#mapRegionSelect'), btnAll: $('#mapShowRussia'), counter: $('#mapCommunityCount'), live: $('#mapLive'),
       heroes: [], projectPlaces: [], onNew: list => toast('Новая история на карте: ' + list[0].name)
     });
-  }
+  };
+  if ('IntersectionObserver' in window && $('#cmap')) { const mio = new IntersectionObserver(es => { if (es[0].isIntersecting) { mio.disconnect(); mountMap(); } }, { rootMargin: '900px 0px' }); mio.observe($('#cmap')); } else mountMap();
 
   /* ---------- лента историй ---------- */
   function stats() {

@@ -1,3 +1,4 @@
+(()=>{const m=navigator.deviceMemory||8,c=navigator.hardwareConcurrency||8,sv=navigator.connection&&navigator.connection.saveData;if(m<=4||c<=4||sv)document.documentElement.classList.add('lite')})();
 if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('has-io');
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -45,6 +46,7 @@ const unpinnedPlaces=[
  {place:'Мамедкала',ids:['karaev'],note:'Посёлок указан в биографии; координаты точки требуют отдельной проверки.'}
 ];
 let dagMap=null;
+function lazyMap(){const t=$('#map');if(!t||!('IntersectionObserver'in window)){renderMap();return}const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();renderMap()}},{rootMargin:'900px 0px'});io.observe(t)}
 function renderMap(){const svg=$('#russiaSvg');if(!svg||!window.DagMap||!window.DAG_REGIONS)return;
 const heroes=HEROES.map(h=>({...h,years:yearsOf(h)}));
 dagMap=DagMap.mount({svg,stage:$('#mapStage'),drawer:$('#mapDrawer'),tip:$('#mapTip'),status:$('#mapStatus'),label:$('#mapSelectedRegion'),select:$('#mapRegionSelect'),btnAll:$('#mapShowRussia'),btnFocus:$('#mapShowDagestan'),counter:$('#mapCommunityCount'),live:$('#mapLive'),heroes,projectPlaces:dagestanPlaces,openHero:id=>openHero(id),onNew:list=>toast('Новая история на карте: '+list[0].name)})}
@@ -193,7 +195,7 @@ $('#printBtn').addEventListener('click',()=>window.print());$('#menuBtn').addEve
 $('#modalClose').addEventListener('click',closeHero);$('#heroModal').addEventListener('click',e=>{if(e.target===$('#heroModal'))closeHero()});$('#viewerClose').addEventListener('click',closeViewer);$('#imageViewer').addEventListener('click',e=>{if(e.target===$('#imageViewer'))closeViewer()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHero();closeViewer()}});
 $('#resetQuiz').addEventListener('click',makeQuiz);$('#submitQuiz').addEventListener('click',submitQuiz);
 const savedTheme=storage.get('dag_theme','dark');document.documentElement.dataset.theme=savedTheme;document.documentElement.dataset.palette=activePalette;
-function init(){initFilters();$('#heroCount').textContent=HEROES.length;$('#statFallenCount').textContent=HEROES.filter(h=>h.fallen).length;$('#statYearsCount').textContent=new Set(HEROES.map(h=>h.year)).size;$('#statHeroCount').textContent=String(HEROES.length).padStart(2,'0');renderGallery();renderMap();renderTimeline();renderMemoryWall();renderArchive();renderThemeShop();makeQuiz();}
+function init(){initFilters();$('#heroCount').textContent=HEROES.length;$('#statFallenCount').textContent=HEROES.filter(h=>h.fallen).length;$('#statYearsCount').textContent=new Set(HEROES.map(h=>h.year)).size;$('#statHeroCount').textContent=String(HEROES.length).padStart(2,'0');renderGallery();lazyMap();renderTimeline();renderMemoryWall();renderArchive();renderThemeShop();makeQuiz();}
 init();
 
 // Подсветка текущего раздела в нижней навигации

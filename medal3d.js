@@ -12,6 +12,7 @@
   const reduceMq = matchMedia('(prefers-reduced-motion: reduce)');
   const L = window.DAGLIGHT || { x: 0, y: 0, on: false, fine: false };
 
+  const STATIC_YAW = -0.17, STATIC_PITCH = 0.05;   // небольшой разворот, чтобы грани звезды играли светом
   const FOV = 28 * Math.PI / 180;
   const CAM_Z = 7.0;
   const VIS_H = 2 * CAM_Z * Math.tan(FOV / 2);   // высота видимой области в мировых единицах
@@ -246,7 +247,7 @@ void main(){
   /* ---------- инициализация ---------- */
   let gl, prog, vao, count, uni, rafId = 0, running = false, visible = true, started = false;
   let dpr = 1, W = 0, H = 0;
-  let yaw = 0, pitch = 0, dragYaw = 0, dragging = false, lastX = 0;
+  let yaw = STATIC_YAW, pitch = STATIC_PITCH;
   let lightI = 0, lx = 0, ly = 0, lz = 2.2;
 
   function compile(type, src) {
@@ -306,16 +307,8 @@ void main(){
     const calm = reduceMq.matches;
     const pxUnit = rect.height / VIS_H || 1;
 
-    // Наклон за курсором + медленное покачивание
-    let ty = 0, tp = 0;
-    if (L.fine && L.on) {
-      ty = Math.max(-1, Math.min(1, (L.x - cx) / (innerWidth * 0.5))) * 0.55;
-      tp = Math.max(-1, Math.min(1, -(L.y - cy) / (innerHeight * 0.5))) * 0.26;
-    }
-    const sway = calm ? 0 : Math.sin(t * 0.7) * 0.3;
-    dragYaw *= dragging ? 1 : 0.94;
-    yaw = smooth(yaw, ty + sway + dragYaw, 0.07);
-    pitch = smooth(pitch, tp + (calm ? 0 : Math.sin(t * 0.5 + 1) * 0.05), 0.07);
+    // Поза фиксирована: медаль не вращается. Живыми остаются только блики.
+    yaw = STATIC_YAW; pitch = STATIC_PITCH;
 
     // Свет курсора: в мировых координатах перед медалью
     let targetI = 0, tx, tyw;
@@ -361,10 +354,6 @@ void main(){
   new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }, { threshold: 0 }).observe(host);
   document.addEventListener('visibilitychange', sync);
 
-  // Вращение перетаскиванием (мышь и касание)
-  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (dragging) { dragYaw += (e.clientX - lastX) * 0.012; lastX = e.clientX; } });
-  ['pointerup', 'pointercancel'].forEach(n => canvas.addEventListener(n, () => { dragging = false; }));
 
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); host.classList.remove('is-3d'); started = false; });
   canvas.addEventListener('webglcontextrestored', () => { if (init()) sync(); });

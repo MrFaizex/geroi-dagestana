@@ -7,7 +7,6 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICON = {
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="#02081f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg>',
-    google: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1H12v2.9h5.35c-.5 2.4-2.5 3.7-5.35 3.7a6 6 0 1 1 0-12c1.5 0 2.8.5 3.85 1.45l2.1-2.1A9 9 0 1 0 12 21c5.2 0 8.6-3.65 8.6-8.8 0-.4-.05-.75-.1-1.1z"/></svg>',
     apple: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.15-2.8.85-3.5.85s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.35 1.2-.05 1.6-.75 3-.75s1.8.75 3 .7c1.25-.05 2-1.15 2.8-2.25.9-1.3 1.25-2.5 1.25-2.6-.05 0-2.4-.95-2.45-3.8zM14.1 5.7c.65-.8 1.1-1.9.95-3-.95.05-2.1.65-2.75 1.45-.6.7-1.15 1.85-1 2.9 1.05.1 2.1-.5 2.8-1.35z"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 3h3.1l-6.8 7.7L22.5 21h-6.2l-4.9-6.4L5.8 21H2.7l7.3-8.3L2 3h6.3l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>'
   };
@@ -32,7 +31,7 @@
         <button class="auth-forgot" type="button" id="authForgot">Забыли пароль?</button>
       </form>
       <div class="auth-or">Или</div>
-      <div class="auth-social"><button type="button" data-provider="google" aria-label="Войти через Google">${ICON.google}</button><button type="button" data-provider="apple" aria-label="Войти через Apple">${ICON.apple}</button><button type="button" data-provider="twitter" aria-label="Войти через X">${ICON.x}</button></div>
+      <div class="auth-social"><button type="button" data-provider="apple" aria-label="Войти через Apple">${ICON.apple}</button><button type="button" data-provider="twitter" aria-label="Войти через X">${ICON.x}</button></div>
       <p class="auth-msg" id="authMsg" role="status" aria-live="polite"></p></div>`;
     document.body.appendChild(o); state.overlay = o;
 
@@ -47,16 +46,19 @@
   }
   function msg(text, kind = '') { const m = $('#authMsg'); m.textContent = text || ''; m.className = 'auth-msg ' + kind; }
   function setMode(mode) {
-    state.mode = mode; const o = state.overlay, signup = mode === 'signup';
+    state.mode = mode; const o = state.overlay, signup = mode === 'signup', rec = mode === 'recovery';
+    $('.auth-tabs', o).hidden = rec; $('.auth-or', o).hidden = rec; $('.auth-social', o).hidden = rec;
+    $('[name=email]', o).closest('.auth-field').hidden = rec; $('[name=email]', o).required = !rec;
     o.querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === mode); b.setAttribute('aria-selected', b.dataset.mode === mode); });
-    $('#authTitle', o).textContent = signup ? 'Создайте аккаунт' : 'С возвращением';
-    $('#authSub', o).textContent = signup ? 'Регистрация занимает меньше минуты' : 'Войдите в свой аккаунт';
-    $('#nameField', o).hidden = !signup; $('#authForgot', o).hidden = signup;
-    $('[name=password]', o).autocomplete = signup ? 'new-password' : 'current-password';
+    $('#authTitle', o).textContent = rec ? 'Новый пароль' : signup ? 'Создайте аккаунт' : 'С возвращением';
+    $('#authSub', o).textContent = rec ? 'Придумайте новый пароль для входа' : signup ? 'Регистрация занимает меньше минуты' : 'Войдите в свой аккаунт';
+    $('#nameField', o).hidden = !signup; $('#authForgot', o).hidden = signup || rec;
+    $('[name=password]', o).autocomplete = signup || rec ? 'new-password' : 'current-password';
     msg('');
   }
   function open(mode = 'login') {
     const o = build(); state.lastFocus = document.activeElement; setMode(mode);
+    if (mode === 'recovery') { $('[name=password]', o).focus(); }
     $('#authOffline', o).innerHTML = db() ? '' : '<p class="auth-offline">Вход станет доступен после подключения Supabase: заполните <b>supabase-config.js</b> (см. инструкцию в README).</p>';
     document.body.classList.add('auth-open'); requestAnimationFrame(() => { o.classList.add('open'); $('[name=email]', o).focus(); });
   }
@@ -80,13 +82,17 @@
     e.preventDefault(); if (state.busy) return;
     const client = db(); if (!client) { msg('Supabase не подключён.', 'err'); return; }
     const f = new FormData(e.target), email = String(f.get('email') || '').trim(), password = String(f.get('password') || ''), name = String(f.get('name') || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('Введите корректную почту.', 'err'); return; }
+    if (state.mode !== 'recovery' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('Введите корректную почту.', 'err'); return; }
     if (password.length < 8) { msg('Пароль должен содержать не менее 8 символов.', 'err'); return; }
     state.busy = true; $('.auth-go').disabled = true; msg(state.mode === 'signup' ? 'Создаём аккаунт…' : 'Входим…');
     try {
-      if (state.mode === 'signup') {
+      if (state.mode === 'recovery') {
+        const { error } = await client.auth.updateUser({ password }); if (error) throw error;
+        msg('Пароль изменён. Вы вошли в аккаунт.', 'ok'); setTimeout(() => { close(); setMode('login'); }, 1100);
+      } else if (state.mode === 'signup') {
         const { data, error } = await client.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname } });
         if (error) throw error;
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered');   // Supabase не выдаёт ошибку для занятой почты
         if (data && data.session) { msg('Готово! Вы вошли в аккаунт.', 'ok'); setTimeout(close, 900); }
         else msg('Почти готово: подтвердите почту по ссылке из письма, затем войдите.', 'ok');
       } else {
@@ -133,7 +139,7 @@
     const u = session && session.user;
     state.user = u ? { id: u.id, email: u.email || '', name: (u.user_metadata && u.user_metadata.name) || '' } : null;
     state.isAdmin = false;
-    if (u) { try { const { data } = await db().rpc('is_site_admin'); state.isAdmin = data === true; } catch (e) { state.isAdmin = false; } }
+    if (u) { try { const { data } = await db().rpc('is_site_admin'); state.isAdmin = data === true; } catch (e) { state.isAdmin = false; console.warn('Проверка прав администратора не удалась (выполнена ли миграция 001?):', e.message || e); } }
     renderAccount(); emit();
   }
 
@@ -143,7 +149,13 @@
   if (!client) { emit(); }                       // без Supabase: сообщаем «гость», чтобы темы применились
   else {
     client.auth.getSession().then(({ data }) => applySession(data && data.session)).catch(() => { emit(); });
-    client.auth.onAuthStateChange((_evt, session) => applySession(session));
+    // Важно: внутри колбэка нельзя ждать другие запросы Supabase (взаимоблокировка), поэтому выносим в следующий такт.
+    client.auth.onAuthStateChange((evt, session) => {
+      setTimeout(() => {
+        applySession(session);
+        if (evt === 'PASSWORD_RECOVERY') open('recovery');
+      }, 0);
+    });
   }
   window.DagAuth = { open, close, get user() { return state.user; }, get isAdmin() { return state.isAdmin; } };
 })();

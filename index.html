@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="image" href="./img/hero-bg.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#030923">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -13,7 +14,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="preload" as="image" href="./img/coat-of-arms-dagestan.webp" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=202612061125">
 <title>Герои Дагестана — память и мужество</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Герои Дагестана — память и мужество","description":"Учебный цифровой историко-биографический проект о героях — уроженцах Дагестана."}</script>
 </head>
@@ -40,7 +41,7 @@
 </header>
 <main id="main">
   <section class="hero" id="top">
-    <div class="hero-soldier" aria-hidden="true"><img src="./img/soldier.svg" alt="" width="640" height="860" decoding="async"></div>
+    <div class="hero-soldier" aria-hidden="true"><img src="./img/hero-bg.webp" alt="" width="1100" height="862" fetchpriority="high" decoding="async"></div>
     <div class="hero-shade"></div>
     <div class="wrap hero-inner">
       <div class="hero-kicker"><span class="kicker-line"></span> Цифровой историко-биографический проект</div>
@@ -140,7 +141,7 @@
 <div class="modal" id="heroModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">Биография</h3><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографии"><button class="viewer-close" id="viewerClose" aria-label="Закрыть">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-config.js" defer></script><script src="./heroes.js" defer></script><script src="./regions.js" defer></script><script src="./map.js" defer></script>
-<script src="./script.js" defer></script>
-<script src="./auth.js" defer></script><script src="./light.js" defer></script><script src="./flag.js" defer></script><script src="./medal3d.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-config.js?v=202612061125" defer></script><script src="./heroes.js?v=202612061125" defer></script><script src="./regions.js?v=202612061125" defer></script><script src="./map.js?v=202612061125" defer></script>
+<script src="./script.js?v=202612061125" defer></script>
+<script src="./auth.js?v=202612061125" defer></script><script src="./light.js?v=202612061125" defer></script><script src="./flag.js?v=202612061125" defer></script><script src="./medal3d.js?v=202612061125" defer></script>
 </body></html>

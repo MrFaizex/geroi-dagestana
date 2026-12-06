@@ -87,7 +87,7 @@
   function loop(now) {
     raf = 0;
     if (!running) return;
-    if (now - last > 33) { last = now; draw(now / 1000); }   // ~30 кадров/с достаточно для ткани
+    if (now - last > (document.documentElement.classList.contains('lite') ? 66 : 33)) { last = now; draw(now / 1000); }   // ~30 кадров/с достаточно для ткани
     raf = requestAnimationFrame(loop);
   }
   const start = () => { if (!running) { running = true; raf = requestAnimationFrame(loop); } };

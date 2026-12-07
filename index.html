@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="preload" as="image" href="./img/coat-of-arms-dagestan.webp" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=202612061125">
+<link rel="stylesheet" href="./styles.css?v=202612072025">
 <title>Герои Дагестана — память и мужество</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Герои Дагестана — память и мужество","description":"Учебный цифровой историко-биографический проект о героях — уроженцах Дагестана."}</script>
 </head>
@@ -131,15 +131,17 @@
     <div class="wrap"><div class="section-heading"><div><span class="eyebrow">07 / Библиотека</span><h2>Архив материалов</h2></div><p class="section-lead">Ссылки на биографические публикации, региональные ресурсы и материалы, использованные при подготовке проекта.</p></div><div class="archive-grid" id="archiveGrid"></div></div>
   </section>
 
-
+  <section id="sources" class="section section-alt">
+    <div class="wrap"><div class="section-heading"><div><span class="eyebrow">08 / Достоверность</span><h2>Источники и примечания</h2></div><p class="section-lead">Сведения следует проверять по первичным и официальным публикациям. Для недавно опубликованных биографий даты и формулировки могут уточняться.</p></div><div class="source-notes"><article><h3>О фотографиях</h3><p>Портреты Эседуллы Абачева и Шамиля Магомедова предоставлены для проекта и хранятся локально. Часть остальных портретов пока загружается с сайтов публикаций и требует подключения к интернету. Если ресурс недоступен, карточка сохранит подпись и покажет резервный блок с инициалами.</p></article><article><h3>Об использовании</h3><p>Сайт подготовлен как учебный проект. Перед публичным распространением фотографий необходимо проверить условия их использования и права правообладателей. Ссылки на публикации и подписи к фото приведены для прозрачности происхождения материалов.</p></article><article><h3>О карте</h3><p>Слой субъектов использует geoBoundaries ADM1 для России (83 единицы, данные 2017 года, геометрия на основе OpenStreetMap / Wambacher). Это справочный исторический снимок административной географии, а не актуальная юридическая карта. Точки населённых пунктов приблизительные; для мест, координаты которых не подтверждены, показан список без маркера.</p></article></div></div>
+  </section>
 </main>
-<footer class="footer"><div class="footer-stripe"><span></span><span></span><span></span></div><div class="wrap footer-inner"><div class="footer-brand"><img src="./img/coat-of-arms-dagestan.webp" alt="" width="52" height="52"><div><b>Герои Дагестана</b><small>Память и мужество</small></div></div><p>Учебный цифровой проект о памяти и мужестве уроженцев Дагестана.</p><a href="#top" class="back-top">Наверх ↑</a></div><div class="wrap footer-copy">© 2026 • Герб предоставлен пользователем для этого проекта</div></footer>
+<footer class="footer"><div class="footer-stripe"><span></span><span></span><span></span></div><div class="wrap footer-inner"><div class="footer-brand"><img src="./img/coat-of-arms-dagestan.webp" alt="" width="52" height="52"><div><b>Герои Дагестана</b><small>Память и мужество</small></div></div><p>Учебный цифровой проект. Сведения приводятся со ссылками на публикации и нуждаются в проверке при обновлении.</p><a href="#top" class="back-top">Наверх ↑</a></div><div class="wrap footer-copy">© 2026 • Герб предоставлен пользователем для этого проекта</div></footer>
 
 <nav class="dock" aria-label="Разделы сайта"><a href="#about">О проекте</a><a href="#map">Карта</a><a href="#gallery">Галерея</a><a href="#timeline">Хронология</a><a href="#quiz">Викторина</a><a href="#wall">Память</a><a href="#archive">Архив</a><a href="community.html">Герои Межнациональной России</a></nav>
 <div class="modal" id="heroModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">Биография</h3><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографии"><button class="viewer-close" id="viewerClose" aria-label="Закрыть">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-config.js?v=202612061125" defer></script><script src="./heroes.js?v=202612061125" defer></script><script src="./regions.js?v=202612061125" defer></script><script src="./map.js?v=202612061125" defer></script>
-<script src="./script.js?v=202612061125" defer></script>
-<script src="./auth.js?v=202612061125" defer></script><script src="./light.js?v=202612061125" defer></script><script src="./flag.js?v=202612061125" defer></script><script src="./medal3d.js?v=202612061125" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-config.js?v=202612072025" defer></script><script src="./photo-map.js?v=202612072025"></script><script src="./heroes.js?v=202612072025" defer></script><script src="./regions.js?v=202612072025" defer></script><script src="./map.js?v=202612072025" defer></script>
+<script src="./script.js?v=202612072025" defer></script>
+<script src="./auth.js?v=202612072025" defer></script><script src="./light.js?v=202612072025" defer></script><script src="./flag.js?v=202612072025" defer></script><script src="./medal3d.js?v=202612072025" defer></script>
 </body></html>

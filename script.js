@@ -5,6 +5,7 @@ const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const storage = {get(k, fallback){try{const v=localStorage.getItem(k);return v===null?fallback:JSON.parse(v)}catch{return fallback}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const favorites = new Set(storage.get('dag_favs', []));
+if(window.PHOTO_MAP&&typeof HEROES!=='undefined')HEROES.forEach(h=>{const p=window.PHOTO_MAP[h.id];if(p)h.photo=p});
 const CITIES=['Южно-Сухокумск','Каспийск','Дагестанские Огни','Дербент'];
 function yearsOf(h){if(h.born&&h.died)return `${h.born} — ${h.died}`;if(h.born&&h.fallen)return `род. ${h.born} · погиб`;if(h.born)return `род. ${h.born}`;return h.fallen?'годы жизни уточняются':''}
 function birthPlace(h){if(h.town){const pre=CITIES.includes(h.town)?'г.':h.town==='Мамедкала'?'пос.':'с.';return `${pre} ${h.town}${h.rayon?', '+h.rayon:''}`}return h.rayon?`${h.rayon} (населённый пункт уточняется)`:'место рождения не указано'}

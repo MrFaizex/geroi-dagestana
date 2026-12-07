@@ -298,9 +298,13 @@ void main(){
   /* ---------- кадр ---------- */
   const smooth = (a, b, k) => a + (b - a) * k;
 
+  let lastT = 0;
   function frame(now) {
     rafId = 0;
     if (!running) return;
+    const gap = document.documentElement.classList.contains('lite') ? 50 : 33;     // 30 (или 20) кадров/с: блики не требуют 60
+    if (now - lastT < gap) { rafId = requestAnimationFrame(frame); return; }
+    lastT = now;
     const t = now / 1000;
     const rect = canvas.getBoundingClientRect();
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;

@@ -26,6 +26,7 @@
 
   const seen = new WeakSet();
   const visible = new Set();
+  const tracked = new Set();          // всё, за чем наблюдает io (чтобы отпускать удалённые из DOM элементы)
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => {
       if (en.isIntersecting) visible.add(en.target);
@@ -35,10 +36,12 @@
   }, { rootMargin: RADIUS + 'px' });
 
   function scan() {
+    tracked.forEach(el => { if (!el.isConnected) { tracked.delete(el); visible.delete(el); io.unobserve(el); } });   // не держим удалённые из DOM элементы
     document.querySelectorAll(SELECTOR).forEach(el => {
       if (seen.has(el)) return;
       seen.add(el);
       el.classList.add('lit');
+      tracked.add(el);
       io.observe(el);
     });
   }
@@ -89,7 +92,10 @@
 
   // Новые элементы (галерея, архив, хронология рисуются скриптом)
   let timer = 0;
-  new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(scan, 120); })
-    .observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(list => {
+    // пересканируем только если добавились элементы, подходящие под селектор
+    if (!list.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches(SELECTOR) || n.querySelector(SELECTOR))))) return;
+    clearTimeout(timer); timer = setTimeout(scan, 150);
+  }).observe(document.body, { childList: true, subtree: true });
   scan();
 })();

@@ -16,7 +16,7 @@
   let W = 0, H = 0, dpr = 1, visible = true, running = false, raf = 0, last = 0;
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, document.documentElement.classList.contains('lite') ? 1 : 1.5);
     const w = Math.max(1, Math.round(cv.clientWidth * dpr));
     const h = Math.max(1, Math.round(cv.clientHeight * dpr));
     if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; }
@@ -81,6 +81,12 @@
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over';
     }
+    // Мягкие края ткани рисуем прямо в холсте: так браузеру не нужны CSS-маска и фильтр на каждый кадр.
+    ctx.save(); ctx.globalCompositeOperation = 'destination-in';
+    ctx.translate(W * 0.52, H * 0.5); ctx.scale(1, (H / W) * 1.55);
+    const fg = ctx.createRadialGradient(0, 0, W * 0.27, 0, 0, W * 0.5);
+    fg.addColorStop(0, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fg; ctx.fillRect(-W, -W, W * 2, W * 2); ctx.restore(); ctx.globalCompositeOperation = 'source-over';
     cv.classList.add('is-drawn');
   }
 

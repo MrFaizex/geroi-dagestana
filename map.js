@@ -62,30 +62,39 @@
   }
 
   /* ---- геометрия ---- */
-  function ringPath(ring, bb) {
+  function ringPath(ring, bb, tol) {
     let d = '', px = 1e9, py = 1e9, first = true;
     for (let i = 0; i < ring.length; i++) {
       const [x, y] = project(ring[i][0], ring[i][1]);
       if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y;
-      if (!first && Math.abs(x - px) + Math.abs(y - py) < 0.7 && i !== ring.length - 1) continue;   // упрощение
+      if (!first && Math.abs(x - px) + Math.abs(y - py) < tol && i !== ring.length - 1) continue;   // упрощение по размеру региона
       d += (first ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1); px = x; py = y; first = false;
     }
     return d + 'Z';
   }
-  function geomPath(g, bb) {
+  function geomPath(g, bb, tol) {
     if (!g) return '';
     const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-    return polys.map(p => p.map(r => ringPath(r, bb)).join('')).join('');
+    return polys.map(p => p.map(r => ringPath(r, bb, tol)).join('')).join('');
   }
-  function geomRings(g) {            // внешние контуры в градусах — для определения региона по точке
+  /* Допуск упрощения зависит от размера региона: большие регионы не нуждаются в тысячах точек на пиксель. */
+  function tolFor(g) {
+    if (!g) return 0.6;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of polys) { const r = p[0]; const step = Math.max(1, r.length >> 6); for (let i = 0; i < r.length; i += step) { const [x, y] = project(r[i][0], r[i][1]); if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } }
+    return Math.max(0.5, Math.hypot(x1 - x0, y1 - y0) / 650);
+  }
+  function geomRings(g) {            // внешние контуры (прореженные, Float32Array) — для определения региона по точке
     if (!g) return [];
     const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-    return polys.map(p => p[0].map(c => [c[0] < 0 ? c[0] + 360 : c[0], c[1]]));
+    return polys.map(p => { const r = p[0], st = r.length > 600 ? 6 : r.length > 150 ? 3 : 1, out = new Float32Array(Math.ceil(r.length / st) * 2); let k = 0;
+      for (let i = 0; i < r.length; i += st) { out[k++] = r[i][0] < 0 ? r[i][0] + 360 : r[i][0]; out[k++] = r[i][1]; } return out.subarray(0, k); });
   }
   function inRing(pt, ring) {
     let inside = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      const xi = ring[i], yi = ring[i + 1], xj = ring[j], yj = ring[j + 1];
       if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
     }
     return inside;
@@ -130,7 +139,7 @@
         r = { id: reg ? reg.id : 'x:' + name, reg, name: reg ? reg.name : name, d: '', bb: [1e9, 1e9, -1e9, -1e9], rings: [], el: null };
         state.regions.set(r.id, r);
       }
-      r.d += geomPath(geom, r.bb); r.rings.push(...geomRings(geom));
+      r.d += geomPath(geom, r.bb, tolFor(geom)); geomRings(geom).forEach(x => r.rings.push(x)); geom = null;
     }
 
     function draw() {
@@ -139,7 +148,6 @@
         const p = document.createElementNS(NS, 'path');
         p.setAttribute('d', r.d); p.setAttribute('fill-rule', 'evenodd');
         p.setAttribute('class', 'reg' + (r.reg ? '' : ' reg-other')); p.dataset.rid = r.id;
-        p.setAttribute('vector-effect', 'non-scaling-stroke');
         r.el = p; gReg.appendChild(p);
       }
       refreshMarks();

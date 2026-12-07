@@ -132,7 +132,6 @@
     const btn = $('.acct-btn', box), menu = $('.acct-menu', box);
     btn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); };
     $('#logoutBtn', box).onclick = logout;
-    document.addEventListener('click', e => { if (!box.contains(e.target)) menu.hidden = true; });
   }
 
   async function applySession(session) {
@@ -144,6 +143,7 @@
   }
 
   /* ---------- запуск ---------- */
+  document.addEventListener('click', e => { const m = $('.acct-menu'); if (m && !e.target.closest('.acct')) m.hidden = true; });   // один обработчик на страницу
   renderAccount();
   const client = db();
   if (!client) { emit(); }                       // без Supabase: сообщаем «гость», чтобы темы применились
